@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import path from 'path';
+import os from 'os';
 import { fileURLToPath } from 'url';
 import { loadDb, saveDb } from './db.js';
 
@@ -558,9 +559,20 @@ app.get('*', (req, res) => {
   res.sendFile(indexPath);
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
+  const nets = os.networkInterfaces();
+  const lanIps = [];
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        lanIps.push(net.address);
+      }
+    }
+  }
   console.log(`\n🚀 RydenTec Server running on port ${PORT}`);
-  console.log(`⚡ Official Domain: https://rydentec.com (fallback: http://localhost:${PORT})`);
+  console.log(`💻 Local:   http://localhost:${PORT}`);
+  lanIps.forEach((ip) => console.log(`📱 Network: http://${ip}:${PORT}`));
+  console.log(`⚡ Official Domain: https://rydentec.com`);
   console.log(`🔒 Admin Dashboard: http://localhost:${PORT}/admin`);
   console.log(`💼 Default Admin Username: admin / Password: ${process.env.ADMIN_PASSWORD || 'RydenTec2026!'}\n`);
 });
